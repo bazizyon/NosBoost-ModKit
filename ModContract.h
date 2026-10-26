@@ -124,6 +124,8 @@ struct ModHost {
 
     // Hands a packet to the game as if the server had sent it. Nothing goes to the server.
     void(* InjectReceiveRawPacket)(const char* Packet);
+
+    const char*(* AccountName)();
 };
 
 namespace Packet {
