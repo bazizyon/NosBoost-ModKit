@@ -121,6 +121,9 @@ struct ModHost {
     bool(* RegisterEffect)(const void* Definition, uint32_t Size);
 
     void(* SetEscapeClose)(TLBSWidget* Window, void(* Close)(void* Argument), void* Argument);
+
+    // Hands a packet to the game as if the server had sent it. Nothing goes to the server.
+    void(* InjectReceiveRawPacket)(const char* Packet);
 };
 
 namespace Packet {
