@@ -107,6 +107,7 @@ namespace WidgetKit {
     };
 
     TEWCustomPanelWidget* CreateGameWindow(const ModHost* Host, const WindowDesc& Desc);
+    void CloseOnEscape(const ModHost* Host, TEWCustomPanelWidget* Window);
 
     struct UiImage {
         int32_t Id = 0;
@@ -121,4 +122,12 @@ namespace WidgetKit {
 
     TEWControlWidget* CreateImage(const ModHost* Host, const UiImage& Image, int16_t X, int16_t Y,
                                   AtlasFrame Frame = {0, 0, 0, 0});
+
+    class WindowRaiser {
+    public:
+        void Tick(TLBSWidget* Window, const TickContext& Context);
+
+    private:
+        bool WasDown = false;
+    };
 }
