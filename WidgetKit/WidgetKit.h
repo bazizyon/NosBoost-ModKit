@@ -128,6 +128,68 @@ namespace WidgetKit {
         bool WasDown = false;
     };
 
+    class ColorPicker {
+    public:
+        using ChangeFn = void(__cdecl*)(void* Argument, uint32_t Argb);
+
+        struct Desc {
+            int16_t X = 0;
+            int16_t Y = 0;
+            std::vector<uint32_t> Presets;
+        };
+
+        static ColorPicker* Create(const ModHost* Host, const Desc& Desc);
+
+        TEWCustomPanelWidget* Window() const { return Frame; }
+        void Open(uint32_t* Value, const wchar_t* Caption, ChangeFn OnChange, void* Argument);
+        void Close();
+        bool IsOpen() const;
+        bool IsEditing(const uint32_t* Value) const;
+        void Tick(const TickContext& Context);
+
+    private:
+        enum class Drag { None, Field, Hue };
+        void LayOut();
+        void Apply(uint32_t Argb);
+
+        const ModHost* Host = nullptr;
+        std::vector<uint32_t> Presets;
+        TEWCustomPanelWidget* Frame = nullptr;
+        TEWLabel* Caption = nullptr;
+        TEWLabel* Code = nullptr;
+        TEWControlWidget* HueFill = nullptr;
+        TEWControlWidget* Ring = nullptr;
+        TEWControlWidget* Notch = nullptr;
+        TEWControlWidget* Preview = nullptr;
+        TEWGraphicButtonWidget* FieldHit = nullptr;
+        TEWGraphicButtonWidget* HueHit = nullptr;
+        TEWGraphicButtonWidget* PresetHit = nullptr;
+        uint32_t* Target = nullptr;
+        ChangeFn Changed = nullptr;
+        void* ChangeArgument = nullptr;
+        uint32_t Seen = 0xFFFFFFFFu;
+        float Hue = 0.0f;
+        float Saturation = 0.0f;
+        float Brightness = 1.0f;
+        Drag Dragging = Drag::None;
+        bool WasDown = false;
+    };
+
+    class ColorButton {
+    public:
+        static ColorButton* Create(const ModHost* Host, TLBSWidget* Parent, int16_t X, int16_t Y, int16_t Width, int16_t Height,
+                                   uint32_t* Value);
+        bool Tick();
+
+    private:
+        uint32_t* Value = nullptr;
+        uint32_t Shown = 0;
+        TEWControlWidget* Border = nullptr;
+        TEWControlWidget* Fill = nullptr;
+        TEWGraphicButtonWidget* Hit = nullptr;
+        bool WasDown = false;
+    };
+
     TLBSWidget* CreateLabeledCheckbox(const ModHost* Host, int16_t X, int16_t Y, const wchar_t* Text,
                                       int16_t TextWidth, bool* Value,
                                       ClickFn OnChange = nullptr, void* Argument = nullptr);
