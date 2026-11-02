@@ -144,17 +144,17 @@ namespace {
 
     constexpr WindowSkin TabbedSkin{
         {
-            {59, 182, 40, 49},
-            {1, 124, 58, 58},
-            {59, 124, 40, 58},
-            {99, 124, 14, 58},
-            {99, 182, 14, 49},
+            {59, 59, 40, 15},
+            {1, 1, 58, 58},
+            {59, 1, 40, 58},
+            {99, 1, 14, 58},
+            {99, 59, 14, 15},
             {99, 74, 14, 48},
             {59, 74, 40, 48},
             {1, 74, 58, 48},
             {1, 59, 58, 15},
         },
-        36
+        48
     };
 
     const WindowSkin& SkinFor(const WidgetKit::WindowStyle Style) {
@@ -360,6 +360,103 @@ namespace WidgetKit {
             AddCloseButton(Host, Window, Desc.Width);
         }
         return Window;
+    }
+
+    namespace {
+        constexpr int32_t GameTabImage = 1593835585;
+        constexpr int16_t GameTabHeight = 36;
+        constexpr int16_t GameTabBottom = 48;
+        constexpr int16_t GameTabMargin = 7;
+        constexpr int16_t GameTabCap = 3;
+        constexpr size_t ButtonToggles = 0xE0;
+        constexpr size_t ButtonStates = 0xAA;
+        const Color GameTabCaptionOff(255, 0xC5, 0xC7, 0xC4);
+
+        constexpr int16_t GameTabTop = GameTabsBottom - GameTabHeight;
+
+        Rect GameTabRect(const TEWCustomPanelWidget* Window, const int Index, const int Count, const GameTabEdge Edge) {
+            const int Width = Window->rect.right - Window->rect.left;
+            const int Height = Window->rect.bottom - Window->rect.top;
+            const int Inner = Width - 2 * GameTabMargin;
+            const auto Left = static_cast<int16_t>(GameTabMargin + Index * Inner / Count);
+            const auto Right = static_cast<int16_t>(GameTabMargin + (Index + 1) * Inner / Count);
+            const auto Top = static_cast<int16_t>(Edge == GameTabEdge::Top ? GameTabTop : Height - GameTabBottom);
+            return {Left, Top, Right, static_cast<int16_t>(Top + GameTabHeight)};
+        }
+    }
+
+    GameTab CreateGameTab(const ModHost* Host, TEWCustomPanelWidget* Window, const int Index, const int Count,
+                          const wchar_t* Caption, const ClickFn OnClick, void* Argument, const GameTabEdge Edge) {
+        GameTab Tab;
+        if (!Window || Count <= 0) return Tab;
+        const Rect Rect = GameTabRect(Window, Index, Count, Edge);
+        TEWGraphicButtonWidget* Button = Widget::Create<TEWGraphicButtonWidget>(Host);
+        if (!Button) return Tab;
+        const int16_t Row = Index == 1 ? 286 : 249;
+        constexpr int16_t Mid = 129 - 2 * GameTabCap;
+        delete[] Button->imageData.atlasFrames;
+        Button->imageData.frameCount = 6;
+        Button->imageData.imageName = GameTabImage;
+        Button->imageData.imageWidth = 512;
+        Button->imageData.imageHeight = 512;
+        Button->imageData.atlasFrames = new AtlasFrame[6]{
+            {131 + GameTabCap, Row, Mid, 36}, {131 + GameTabCap + Mid, Row, GameTabCap, 36}, {131, Row, GameTabCap, 36},
+            {1 + GameTabCap, Row, Mid, 36}, {1 + GameTabCap + Mid, Row, GameTabCap, 36}, {1, Row, GameTabCap, 36},
+        };
+        const auto Width = static_cast<uint16_t>(Rect.right - Rect.left);
+        Button->nineSliceInfo = {static_cast<uint16_t>(Width - 2 * GameTabCap), GameTabHeight, static_cast<uint16_t>(Width - GameTabCap),
+                                 GameTabHeight, GameTabCap, 0, GameTabCap, 0};
+        Button->sliceCount = 3;
+        Button->drawMode = 4;
+        Button->rect = Rect;
+        reinterpret_cast<uint8_t*>(Button)[ButtonToggles] = 1;
+        *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(Button) + ButtonStates) = 2;
+        SetOnClick(Button, OnClick, Argument);
+        AddChild(Window, Button);
+        Tab.Button = Button;
+
+        TEWLabel* Label = Widget::Create<TEWLabel>(Host);
+        if (!Label) return Tab;
+        Label->rect = Rect;
+        Label->fontStyle = 2;
+        Label->shadowStyle = 0;
+        Label->textAlignment = 3;
+        Label->xPosition = 0;
+        Label->yPosition = 11;
+        Label->pxPerLine = static_cast<int16_t>(Rect.right - Rect.left);
+        Label->lineSpacing = 16;
+        Label->unknown7 = 0x3F800000;
+        Label->unknown8 = 0x3F800000;
+        Label->textColor = GameTabCaptionOff;
+        Label->SetText(Caption ? Caption : L"");
+        AddChild(Window, Label);
+        Tab.Caption = Label;
+        return Tab;
+    }
+
+    void PlaceGameTab(const TEWCustomPanelWidget* Window, const GameTab& Tab, const int Index, const int Count,
+                      const GameTabEdge Edge) {
+        if (!Window || Count <= 0) return;
+        const Rect Rect = GameTabRect(Window, Index, Count, Edge);
+        if (Tab.Button) {
+            Tab.Button->rect = Rect;
+            const auto Width = static_cast<uint16_t>(Rect.right - Rect.left);
+            Tab.Button->nineSliceInfo = {static_cast<uint16_t>(Width - 2 * GameTabCap), GameTabHeight,
+                                         static_cast<uint16_t>(Width - GameTabCap), GameTabHeight, GameTabCap, 0, GameTabCap, 0};
+        }
+        if (Tab.Caption) Tab.Caption->rect = Rect;
+    }
+
+    void SetGameTabOpen(const GameTab& Tab, const bool Open) {
+        if (Tab.Button) {
+            if (Tab.Button->unknown_c8 != Open) Tab.Button->unknown_c8 = Open;
+            const uint16_t Frame = Open ? 1 : 0;
+            if (Tab.Button->currentImage != Frame) Tab.Button->currentImage = Frame;
+        }
+        if (Tab.Caption) {
+            const Color Want = Open ? Color(255, 255, 255, 255) : GameTabCaptionOff;
+            if (std::memcmp(&Tab.Caption->textColor, &Want, sizeof(Color)) != 0) Tab.Caption->textColor = Want;
+        }
     }
 
     void CloseOnEscape(const ModHost* Host, TEWCustomPanelWidget* Window) {
