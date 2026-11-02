@@ -87,6 +87,47 @@ namespace WidgetKit {
         bool Open = false;
     };
 
+    class Slider {
+    public:
+        using ChangeFn = void(__cdecl*)(void* Argument, int Value);
+
+        struct Desc {
+            int16_t X = 0;
+            int16_t Y = 0;
+            int16_t Width = 160;
+            int Min = 0;
+            int Max = 100;
+            int Step = 1;
+            int* Value = nullptr;
+            int16_t ValueWidth = 40;
+            const wchar_t* Suffix = nullptr;
+            ChangeFn OnChange = nullptr;
+            void* Argument = nullptr;
+        };
+
+        static Slider* Create(const ModHost* Host, const Desc& Desc);
+
+        TLBSWidget* Widget() const { return Root; }
+        int Value() const { return Shown; }
+        void SetValue(int Value);
+        void Tick(const TickContext& Context);
+
+    private:
+        void LayOut();
+        void Change(int Value);
+        int ValueAt(int32_t MouseX) const;
+
+        Desc Settings;
+        TLBSWidget* Root = nullptr;
+        TEWCustomPanelWidget* Track = nullptr;
+        TEWControlWidget* Knob = nullptr;
+        TEWGraphicButtonWidget* Hit = nullptr;
+        TEWLabel* ValueLabel = nullptr;
+        int Shown = 0;
+        bool Dragging = false;
+        bool WasDown = false;
+    };
+
     TLBSWidget* CreateLabeledCheckbox(const ModHost* Host, int16_t X, int16_t Y, const wchar_t* Text,
                                       int16_t TextWidth, bool* Value,
                                       ClickFn OnChange = nullptr, void* Argument = nullptr);
