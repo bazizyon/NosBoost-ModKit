@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <imgui.h>
 
@@ -80,6 +81,16 @@ enum class ModHealthLevel : uint32_t {
 // never cache the pointer, and never resolve it from inside your own
 // ModStartup, since mod load order is arbitrary and the other mod may
 // not exist yet at that point.
+enum ModEntryFlags : uint32_t {
+    ModEntryStarted = 1,
+};
+
+struct ModEntry {
+    uint32_t StructSize;
+    const char* Name;
+    uint32_t Flags;
+};
+
 struct ModHost {
     void(* SubscribePacket)(const char* Header, Packet::ErasedPacketHandler Trampoline, void* HandlerPtr);
     void(* UnsubscribePacket)(const char* Header, void* HandlerPtr);
@@ -126,7 +137,12 @@ struct ModHost {
     void(* InjectReceiveRawPacket)(const char* Packet);
 
     const char*(* AccountName)();
+
+    bool(* GetModEntry)(uint32_t Index, ModEntry* Out);
+    void(* ToggleModWindow)(const char* ModName);
 };
+
+#define HostHas(HostSize, Function) (offsetof(ModHost, Function) + sizeof(ModHost::Function) <= (HostSize))
 
 namespace Packet {
     template <typename PacketT>
@@ -197,6 +213,7 @@ namespace Widget {
 // void ModToggleMainWindow();
 //     Called on the mod's F9-menu click -- flip your own visibility flag.
 using ModGetRequirementsFn = const ModClassRequirement*(*)(size_t*);
+using ModStartFn = void(*)(ImGuiContext*, ImGuiMemAllocFunc, ImGuiMemFreeFunc, void*, const ModHost*, uint32_t);
 using ModStartupFn = void(*)(ImGuiContext*, ImGuiMemAllocFunc, ImGuiMemFreeFunc, void*, const ModHost*);
 using ModShutdownFn = void(*)();
 using ModTickFn = void(__cdecl*)(TLBSWidget*, TickContext);
