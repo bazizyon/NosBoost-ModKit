@@ -61,9 +61,9 @@ extern "C" {
     // Mod startup export
     // ImGUI doesn't have to be used, however it still has to be linked against. The ImGUI values can just be ignored.
     // Subscription to packets should all be done here.
-    __declspec(dllexport) void ModStartup(
+    __declspec(dllexport) void ModStart(
         ImGuiContext* Context, const ImGuiMemAllocFunc AllocFunc, const ImGuiMemFreeFunc FreeFunc,
-        void* AllocUserData, const ModHost* Host
+        void* AllocUserData, const ModHost* Host, const uint32_t HostSize
     ) {
         ImGui::SetCurrentContext(Context);
         ImGui::SetAllocatorFunctions(AllocFunc, FreeFunc, AllocUserData);
