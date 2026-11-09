@@ -78,6 +78,8 @@ namespace WidgetKit {
         TEWGraphicButtonWidget* PrevPage = nullptr;
         TEWGraphicButtonWidget* NextPage = nullptr;
         TEWLabel* PageLabel = nullptr;
+        // dark strip behind the arrows and "1-8 / 20", so text under the open list doesn't show through
+        TEWControlWidget* PageBack = nullptr;
 
         std::vector<std::wstring> Items;
         std::vector<int> Matches;
