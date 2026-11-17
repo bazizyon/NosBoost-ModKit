@@ -140,6 +140,8 @@ struct ModHost {
 
     bool(* GetModEntry)(uint32_t Index, ModEntry* Out);
     void(* ToggleModWindow)(const char* ModName);
+
+    void(* InjectReceiveRawPacketForGame)(const char* Packet);
 };
 
 #define HostHas(HostSize, Function) (offsetof(ModHost, Function) + sizeof(ModHost::Function) <= (HostSize))
